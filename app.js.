@@ -1,0 +1,160 @@
+// Group Hug Global — interactive UI logic
+const menuToggle = document.getElementById('menuToggle');
+const primaryNav = document.getElementById('primaryNav');
+
+if (menuToggle && primaryNav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = primaryNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+}
+
+// Animated impact counters
+const counters = document.querySelectorAll('.stat-num[data-target]');
+counters.forEach((el) => {
+  const target = Number(el.dataset.target || 0);
+  const duration = 900;
+  const start = performance.now();
+  const tick = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const val = Math.round(target * (1 - Math.pow(1 - progress, 3)));
+    el.textContent = val.toLocaleString();
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+
+// Birthday Twin pledge form (with global country selection & video upload)
+const twinForm = document.getElementById('twinForm');
+const twinFeedback = document.getElementById('twinFeedback');
+if (twinForm && twinFeedback) {
+  twinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('twinName').value.trim();
+    const dateVal = document.getElementById('twinDate').value;
+    const countryInput = document.getElementById('twinCountry');
+    const country = countryInput ? countryInput.value.trim() : '';
+    const bundle = document.getElementById('twinBundle');
+    const bundleLabel = bundle ? bundle.options[bundle.selectedIndex].text : 'Full Celebration';
+    const messageInput = document.getElementById('twinMessage');
+    const hasMessage = messageInput ? messageInput.value.trim().length > 0 : false;
+    const videoInput = document.getElementById('twinVideo');
+    const videoFile = videoInput && videoInput.files && videoInput.files[0] ? videoInput.files[0].name : '';
+
+    if (!name || !dateVal) {
+      twinFeedback.textContent = 'Please enter your name and birthday to pledge a celebration.';
+      return;
+    }
+
+    const parts = [`Thank you, ${name}! Your ${bundleLabel} pledge for your Birthday Twin (${dateVal})`];
+    if (country) parts.push(`in ${country}`);
+    parts.push('has been noted.');
+    if (videoFile) {
+      parts.push(`Your video message (${videoFile}) is queued for delivery to the local team.`);
+    } else if (hasMessage) {
+      parts.push('Your personal birthday note will be shared with your Birthday Twin.');
+    }
+    parts.push('Once celebrated, you will receive a full donor report with photos and videos.');
+    twinFeedback.textContent = parts.join(' ');
+    twinForm.reset();
+  });
+}
+
+// Donation widget
+let selectedFreq = 'once';
+let selectedAmount = 40;
+const freqBtns = document.querySelectorAll('.freq-btn');
+const amtBtns = document.querySelectorAll('.amt-btn');
+const customAmount = document.getElementById('customAmount');
+const impactPreview = document.getElementById('impactPreview');
+const donateSubmit = document.getElementById('donateSubmit');
+const donateFeedback = document.getElementById('donateFeedback');
+
+function impactCopy(amount) {
+  if (amount >= 250) return 'seeds a youth-led chapter celebration drive.';
+  if (amount >= 100) return 'sponsors a full Birthday Twin pack (cake, clothes & food) plus a donor report.';
+  if (amount >= 40) return "funds a food parcel and meal for a Birthday Twin's family.";
+  if (amount >= 15) return 'provides a birthday cake & celebration card.';
+  return 'supports local youth volunteers on the ground.';
+}
+
+function updateDonateUI() {
+  const freqLabel = selectedFreq === 'monthly' ? 'monthly' : 'one-time';
+  if (impactPreview) {
+    impactPreview.textContent = `Your $${selectedAmount} ${freqLabel} gift ${impactCopy(selectedAmount)}`;
+  }
+  if (donateSubmit) {
+    donateSubmit.textContent = selectedFreq === 'monthly' ? `Pledge $${selectedAmount}/mo` : `Pledge $${selectedAmount}`;
+  }
+}
+
+freqBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    freqBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedFreq = btn.dataset.freq || 'once';
+    updateDonateUI();
+  });
+});
+
+amtBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    amtBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedAmount = Number(btn.dataset.amount || 40);
+    if (customAmount) customAmount.value = '';
+    updateDonateUI();
+  });
+});
+
+if (customAmount) {
+  customAmount.addEventListener('input', () => {
+    const val = Math.floor(Number(customAmount.value));
+    if (val > 0) {
+      amtBtns.forEach((b) => b.classList.remove('active'));
+      selectedAmount = val;
+      updateDonateUI();
+    }
+  });
+}
+
+if (donateSubmit && donateFeedback) {
+  donateSubmit.addEventListener('click', () => {
+    donateFeedback.textContent = `Thank you for pledging $${selectedAmount} (${selectedFreq === 'monthly' ? 'monthly' : 'one-time'}) to Group Hug Global! Online payment checkout is coming soon.`;
+  });
+}
+
+// Volunteer / Chapter signup
+const volunteerForm = document.getElementById('volunteerForm');
+const volFeedback = document.getElementById('volFeedback');
+if (volunteerForm && volFeedback) {
+  volunteerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('volName').value.trim();
+    const email = document.getElementById('volEmail').value.trim();
+    const city = document.getElementById('volCity').value.trim();
+    if (!name || !email.includes('@') || !city) {
+      volFeedback.textContent = 'Please fill in your name, a valid email address, and your city.';
+      return;
+    }
+    volFeedback.textContent = `Welcome, ${name}! We've received your interest from ${city} and will connect with you at ${email}.`;
+    volunteerForm.reset();
+  });
+}
+
+// Newsletter signup
+const newsletterForm = document.getElementById('newsletterForm');
+const newsFeedback = document.getElementById('newsFeedback');
+if (newsletterForm && newsFeedback) {
+  newsletterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('newsEmail').value.trim();
+    if (!email.includes('@')) {
+      newsFeedback.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    newsFeedback.textContent = 'Thank you for subscribing to Group Hug Global updates!';
+    newsletterForm.reset();
+  });
+}
+
